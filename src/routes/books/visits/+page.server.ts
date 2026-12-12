@@ -78,7 +78,10 @@ export const load: PageServerLoad = async ({ fetch, url, setHeaders }) => {
 		settle(getForgotten(fetch, SHELF_COUNT, { refresh }))
 	]);
 
-	setHeaders({ 'cache-control': 'public, max-age=120, s-maxage=600' });
+	// Keep the shelf fresh: a visit made a moment ago should be visible on the
+	// next load. The API caches `last_visited` for 15s; s-maxage lets a shared
+	// cache absorb bursts without hiding new visits for minutes.
+	setHeaders({ 'cache-control': 'public, max-age=0, s-maxage=60' });
 
 	const daily = history.data ?? [];
 	const lastDay = daily.length ? daily[daily.length - 1] : null;
