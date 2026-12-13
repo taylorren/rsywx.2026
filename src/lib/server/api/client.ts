@@ -33,7 +33,11 @@ export function buildApiUrl(endpoint: string, params?: ApiFetchOptions['params']
 
 	if (params) {
 		for (const [key, value] of Object.entries(params)) {
-			if (value === undefined || value === null || value === false || value === '') continue;
+			// `false` must reach the wire as "false". The API distinguishes an
+			// absent flag (fall back to RECORD_VISITS) from an explicit opt-out,
+			// so dropping it here silently turned every SSR render — and every
+			// hover-preload — into a recorded visit.
+			if (value === undefined || value === null || value === '') continue;
 			url.searchParams.set(key, String(value));
 		}
 	}
