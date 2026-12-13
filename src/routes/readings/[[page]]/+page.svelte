@@ -4,7 +4,7 @@
 	import PageHead from '#lib/components/paper/page-head.svelte';
 	import Pagination from '#lib/components/pagination.svelte';
 	import { coverUrl } from '#lib/config/media';
-	import { formatInt, reviewDate } from '#lib/utils';
+	import { formatInt, reviewDate, reviewKey } from '#lib/utils';
 	import type { PageProps } from './$types';
 
 	let { data }: PageProps = $props();
@@ -49,7 +49,7 @@
 
 {#if data.reviews.length}
 	<ul class="mt-8 grid grid-cols-1 gap-6 sm:grid-cols-2 lg:grid-cols-3">
-		{#each data.reviews as item (item.uri)}
+		{#each data.reviews as item (reviewKey(item))}
 			<li>
 				<a href={item.uri} target="_blank" rel="noopener noreferrer" class="group block">
 					{#if item.feature}

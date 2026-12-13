@@ -68,6 +68,16 @@ export function reviewDate(reading: { uri: string; datein: string }): string {
 	return match ? `${match[1]}-${match[2]}-${match[3]}` : reading.datein.slice(0, 10);
 }
 
+/**
+ * Stable `{#each}` key for a review. A single blog post can review more than
+ * one book (e.g. zhangran-part-2), so `uri` alone repeats and the keyed each
+ * block would throw `each_key_duplicate` — the post id plus the book id is
+ * unique.
+ */
+export function reviewKey(reading: { uri: string; bookid: string }): string {
+	return `${reading.uri}#${reading.bookid}`;
+}
+
 /** Newest-first comparator over review publish dates. */
 export function byReviewDateDesc(
 	a: { uri: string; datein: string },

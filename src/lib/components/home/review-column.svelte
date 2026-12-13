@@ -1,6 +1,6 @@
 <script lang="ts">
 	import { coverUrl } from '#lib/config/media';
-	import { cn, formatRelative, reviewDate } from '#lib/utils';
+	import { cn, formatRelative, reviewDate, reviewKey } from '#lib/utils';
 	import type { Reading } from '#lib/types/api';
 
 	interface Props {
@@ -91,7 +91,7 @@
 	{#if rest.length}
 		<p class="border-rule mt-6 border-t pt-3 text-sm leading-[1.9]">
 			<span class="kicker text-ink-faint font-mono text-[0.625rem]">其他书评：</span>
-			{#each rest as item (item.uri)}
+			{#each rest as item (reviewKey(item))}
 				<span class="text-ink-faint mx-2" aria-hidden="true">·</span>
 				<!-- Title + age travel as one atomic unit: the pair may wrap
 				     internally but never splits across the line break. -->
