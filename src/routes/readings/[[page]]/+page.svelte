@@ -50,28 +50,29 @@
 {#if data.reviews.length}
 	<ul class="mt-8 grid grid-cols-1 gap-6 sm:grid-cols-2 lg:grid-cols-3">
 		{#each data.reviews as item (reviewKey(item))}
+			{@const coverSrc = coverUrl(item.bookid)}
 			<li>
 				<a href={item.uri} target="_blank" rel="noopener noreferrer" class="group block">
-					{#if item.feature}
-						<img
-							src={item.feature}
-							alt=""
-							loading="lazy"
-							decoding="async"
-							onerror={(event) => {
-								// Blog art is remote; fall back to the local cover once,
-								// then hide the plate rather than print a broken icon.
-								const img = event.currentTarget as HTMLImageElement;
-								if (img.dataset.fallback) {
-									img.style.display = 'none';
-									return;
-								}
-								img.dataset.fallback = '1';
-								img.src = coverUrl(item.bookid);
-							}}
-							class="border-rule aspect-4/3 w-full border object-cover grayscale transition duration-300 group-hover:grayscale-0"
-						/>
-					{/if}
+					<img
+						src={item.feature || coverSrc}
+						alt=""
+						loading="lazy"
+						decoding="async"
+						onerror={(event) => {
+							// The review's own art is remote and may be gone; fall back to the
+							// local cover once, then hide the plate rather than print a broken
+							// icon. Without a feature image the src is already the cover, so a
+							// failure there means the cover is missing too — just hide.
+							const img = event.currentTarget as HTMLImageElement;
+							if (img.dataset.fallback || !item.feature) {
+								img.style.display = 'none';
+								return;
+							}
+							img.dataset.fallback = '1';
+							img.src = coverSrc;
+						}}
+						class="border-rule aspect-4/3 w-full border object-cover grayscale transition duration-300 group-hover:grayscale-0"
+					/>
 					<span
 						class="font-display group-hover:text-spot mt-2 block leading-snug font-semibold transition-colors"
 					>
