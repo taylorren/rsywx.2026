@@ -25,10 +25,12 @@
 	let items = $state(untrack(() => pick(books)));
 	let loading = $state(false);
 	let failure = $state(untrack(() => error));
+	let statusMessage = $state('');
 
 	async function reroll() {
 		loading = true;
 		failure = '';
+		statusMessage = '';
 		try {
 			const excludeParam = exclude.length
 				? `&exclude=${encodeURIComponent(exclude.join(','))}`
@@ -37,6 +39,7 @@
 			const body = await response.json();
 			if (response.ok && body?.success && Array.isArray(body.data)) {
 				items = body.data;
+				statusMessage = `已换一批，共 ${body.data.length} 册藏书`;
 			} else {
 				failure = body?.message ?? '获取失败';
 			}
@@ -59,7 +62,7 @@
 			type="button"
 			onclick={reroll}
 			disabled={loading}
-			class="hover:text-spot hover:border-spot border-rule-strong inline-flex items-center gap-1.5 border px-2.5 py-1 font-mono text-xs transition-colors disabled:opacity-50"
+			class="hover:text-spot hover:border-spot border-rule-strong inline-flex items-center gap-1.5 border px-3 py-1.5 font-mono text-xs transition-colors disabled:opacity-50"
 		>
 			<RefreshCw class={cn('size-3.5', loading && 'animate-spin')} aria-hidden="true" />
 			换一批
@@ -67,8 +70,13 @@
 	{/snippet}
 </SectionHead>
 
+<p class="sr-only" role="status" aria-live="polite">{statusMessage}</p>
+
 {#if items.length}
-	<ul class="grid grid-cols-3 gap-x-4 gap-y-6 sm:grid-cols-4 lg:grid-cols-6">
+	<ul
+		aria-busy={loading}
+		class="grid grid-cols-2 gap-x-4 gap-y-6 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-6"
+	>
 		{#each items as book (book.bookid)}
 			<li>
 				<a href={bookUrl(book.bookid)} class="group block">
@@ -77,17 +85,17 @@
 						alt=""
 						loading="lazy"
 						decoding="async"
-						class="border-rule aspect-3/4 w-full border object-cover grayscale transition duration-300 group-hover:grayscale-0"
+						class="border-rule aspect-3/4 w-full border object-cover grayscale transition duration-300 group-hover:grayscale-0 [@media(hover:none)]:grayscale-[30%]"
 					/>
 					<span
 						class="font-display group-hover:text-spot mt-2 line-clamp-2 block text-sm leading-snug font-semibold transition-colors"
 					>
 						{book.title}
 					</span>
-					<span class="text-ink-faint mt-0.5 line-clamp-1 block font-mono text-[0.6875rem]">
+					<span class="text-ink-faint mt-0.5 line-clamp-1 block font-mono text-xs">
 						{bookByline(book)}
 					</span>
-					<span class="text-ink-faint block font-mono text-[0.6875rem] tabular-nums">
+					<span class="text-ink-faint block font-mono text-xs tabular-nums">
 						{book.location || '—'}
 						{#if book.total_visits != null}
 							· {formatInt(book.total_visits)} 次{/if}
@@ -98,11 +106,13 @@
 	</ul>
 
 	<div class="border-rule mt-4 flex items-center justify-between gap-4 border-t pt-3">
-		{#if failure}<p class="text-spot text-xs">{failure}</p>{/if}
+		{#if failure}<p role="alert" class="text-spot text-xs">{failure}</p>{/if}
 		<a href="/books/list" class="text-spot ml-auto font-mono text-xs hover:underline"
 			>查看藏书总目 →</a
 		>
 	</div>
 {:else}
-	<p class="text-ink-faint text-sm">{failure || '暂无数据'}</p>
+	<p role={failure ? 'alert' : undefined} class="text-ink-faint text-sm">
+		{failure || '暂无数据'}
+	</p>
 {/if}

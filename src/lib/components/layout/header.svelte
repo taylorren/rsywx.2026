@@ -1,6 +1,6 @@
 <script lang="ts">
 	import { ExternalLink, Menu, Search, X } from '@lucide/svelte';
-	import { afterNavigate } from '$app/navigation';
+	import { afterNavigate, goto } from '$app/navigation';
 	import { page } from '$app/state';
 	import ThemeToggle from '#lib/components/theme-toggle.svelte';
 	import Logo from '#lib/components/layout/logo.svelte';
@@ -20,12 +20,21 @@
 		href === '/' ? page.url.pathname === '/' : page.url.pathname.startsWith(href);
 
 	function submitSearch(event: SubmitEvent) {
+		event.preventDefault();
 		const value = query.trim();
 		if (!value) return;
-		event.preventDefault();
-		window.location.href = `/books/list/misc/${encodeURIComponent(value)}/1`;
+		mobileOpen = false;
+		void goto(`/books/list/misc/${encodeURIComponent(value)}/1`);
+	}
+
+	function handleKeydown(event: KeyboardEvent) {
+		if (event.key === 'Escape' && mobileOpen) {
+			mobileOpen = false;
+		}
 	}
 </script>
+
+<svelte:window onkeydown={handleKeydown} />
 
 <!--
   The folio bar — the thin strip a newspaper runs above the front page. Nav is
@@ -39,9 +48,10 @@
 		<button
 			type="button"
 			onclick={() => (mobileOpen = !mobileOpen)}
-			class="hover:text-spot inline-flex size-9 shrink-0 items-center justify-center transition-colors lg:hidden"
-			aria-label="菜单"
+			class="hover:text-spot -ml-2 inline-flex size-11 shrink-0 items-center justify-center transition-colors lg:hidden"
+			aria-label={mobileOpen ? '关闭菜单' : '打开菜单'}
 			aria-expanded={mobileOpen}
+			aria-controls="mobile-nav"
 		>
 			{#if mobileOpen}<X class="size-5" />{:else}<Menu class="size-5" />{/if}
 		</button>
@@ -87,7 +97,11 @@
 			<li>
 				<a
 					href={siteConfig.links.contact}
-					class="text-spot hover:border-spot inline-flex items-center border-b-2 border-transparent pt-[13px] pb-[11px] text-sm tracking-[0.14em] transition-colors"
+					aria-current={isActive(siteConfig.links.contact) ? 'page' : undefined}
+					class={cn(
+						'text-spot hover:border-spot inline-flex items-center border-b-2 border-transparent pt-[13px] pb-[11px] text-sm tracking-[0.14em] transition-colors',
+						isActive(siteConfig.links.contact) && 'border-spot'
+					)}
 				>
 					联系站长
 				</a>
@@ -111,15 +125,16 @@
 	</nav>
 
 	{#if mobileOpen}
-		<div class="border-rule border-t lg:hidden">
+		<div id="mobile-nav" class="border-rule border-t lg:hidden">
 			<ul class="divide-rule divide-y px-4 sm:px-6">
 				{#each siteConfig.nav as link (link.href)}
 					<li>
 						<a
 							href={link.href}
+							aria-current={isActive(link.href) ? 'page' : undefined}
 							class={cn(
-								'block py-2.5 text-sm tracking-[0.14em]',
-								isActive(link.href) && 'text-spot'
+								'block py-3 text-sm tracking-[0.14em]',
+								isActive(link.href) && 'text-spot font-semibold'
 							)}>{link.label}</a
 						>
 					</li>
@@ -131,7 +146,7 @@
 							href={link.href}
 							target="_blank"
 							rel="noopener noreferrer"
-							class="flex items-center gap-1.5 py-2.5 text-sm tracking-[0.14em]"
+							class="flex items-center gap-1.5 py-3 text-sm tracking-[0.14em]"
 						>
 							{link.label}
 							<ExternalLink class="text-ink-faint size-3.5" aria-hidden="true" />
@@ -142,7 +157,11 @@
 				<li>
 					<a
 						href={siteConfig.links.contact}
-						class="text-spot block py-2.5 text-sm tracking-[0.14em]">联系站长</a
+						aria-current={isActive(siteConfig.links.contact) ? 'page' : undefined}
+						class={cn(
+							'text-spot block py-3 text-sm tracking-[0.14em]',
+							isActive(siteConfig.links.contact) && 'font-semibold'
+						)}>联系站长</a
 					>
 				</li>
 			</ul>
@@ -151,14 +170,20 @@
 				onsubmit={submitSearch}
 				class="border-rule flex items-center gap-2 border-t px-4 py-3 sm:px-6"
 			>
-				<Search class="text-ink-faint size-4" aria-hidden="true" />
+				<Search class="text-ink-faint size-4 shrink-0" aria-hidden="true" />
 				<input
 					type="search"
 					bind:value={query}
 					placeholder="检索藏书"
 					aria-label="检索藏书"
-					class="border-rule focus:border-spot placeholder:text-ink-faint w-full border-b bg-transparent py-1 text-sm"
+					class="border-rule focus:border-spot placeholder:text-ink-faint w-full border-b bg-transparent py-1.5 text-sm"
 				/>
+				<button
+					type="submit"
+					class="border-rule-strong hover:text-spot hover:border-spot shrink-0 border px-3 py-1.5 font-mono text-xs transition-colors"
+				>
+					检索
+				</button>
 			</form>
 		</div>
 	{/if}

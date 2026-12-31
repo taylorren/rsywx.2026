@@ -134,7 +134,18 @@
 		background-color: var(--paper);
 		background-image: var(--grain);
 		background-size: 140px 140px;
-		background-attachment: fixed;
+		background-attachment: scroll;
+		scroll-padding-top: 3.75rem;
+	}
+	@media (prefers-reduced-motion: reduce) {
+		*,
+		*::before,
+		*::after {
+			animation-duration: 0.01ms !important;
+			animation-iteration-count: 1 !important;
+			transition-duration: 0.01ms !important;
+			scroll-behavior: auto !important;
+		}
 	}
 	body {
 		@apply text-foreground font-serif antialiased;

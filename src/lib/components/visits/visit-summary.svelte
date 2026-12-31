@@ -44,13 +44,13 @@
 		<div class="grid grid-cols-2 gap-y-6 sm:grid-cols-4">
 			{#each windows as window, index (window.key)}
 				<div class={cellClass(index)}>
-					<p class="kicker text-ink-faint font-mono text-[0.625rem]">{window.label}</p>
+					<p class="kicker text-ink-faint font-mono text-[0.6875rem]">{window.label}</p>
 					<p class="font-display mt-1.5 text-[2rem] leading-none font-bold tabular-nums">
 						{formatInt(window.visits)}<span
-							class="text-ink-faint ml-1 font-mono text-[0.6875rem] font-normal">次</span
+							class="text-ink-faint ml-1 font-mono text-xs font-normal">次</span
 						>
 					</p>
-					<p class="text-ink-faint mt-1.5 font-mono text-[0.625rem]">
+					<p class="text-ink-faint mt-1.5 font-mono text-xs">
 						{#if window.days > 1}
 							日均 {formatInt(Math.round(window.visits / window.days))} 次 ·
 						{:else}
@@ -69,7 +69,7 @@
 		</div>
 
 		<div
-			class="border-rule text-ink-faint mt-4 flex flex-wrap items-baseline justify-between gap-x-6 gap-y-1 border-t pt-2.5 font-mono text-[0.625rem]"
+			class="border-rule text-ink-faint mt-4 flex flex-wrap items-baseline justify-between gap-x-6 gap-y-1 border-t pt-2.5 font-mono text-xs"
 		>
 			<p>条形示各窗口占近半年访问量的比例{until ? ` · 统计截至 ${until}` : ''}</p>
 			{#if totalVisits != null}

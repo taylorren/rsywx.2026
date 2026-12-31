@@ -60,12 +60,20 @@
 
 	const reviewCount = $derived(book.reviews?.length ?? 0);
 
-	// Local copy so a freshly added tag shows up without a reload.
+	// Local copy so a freshly added tag shows up without a reload, synced when navigating books.
 	let tags = $state(untrack(() => book.tags ?? []));
 	let tagInput = $state('');
 	let tagBusy = $state(false);
 	let tagNote = $state('');
 	let tagError = $state(false);
+
+	$effect(() => {
+		const nextTags = book.tags ?? [];
+		tags = nextTags;
+		tagInput = '';
+		tagNote = '';
+		tagError = false;
+	});
 
 	/** Same limits the write route enforces — mirrored so nothing is dropped silently. */
 	const MAX_TAGS = 10;
@@ -230,9 +238,9 @@
 				</span>
 			</div>
 
-			<!-- Add tags: space separated (full-width spaces, commas and 、 too). -->
+			<!-- Add tags: whitespace separated. -->
 			<form
-				class="mt-1.5 flex items-center gap-2"
+				class="mt-2 flex items-center gap-2"
 				onsubmit={(event) => {
 					event.preventDefault();
 					saveTags();
@@ -243,12 +251,12 @@
 					placeholder="新标签，仅以空格分隔，单个 ≤30 字…"
 					aria-label="新标签，仅以空格分隔，单个不超过三十字"
 					maxlength="300"
-					class="border-rule focus:border-spot placeholder:text-ink-faint w-full max-w-56 border-b bg-transparent py-0.5 font-mono text-xs"
+					class="border-rule focus:border-spot placeholder:text-ink-faint w-full max-w-60 border-b bg-transparent py-1 font-mono text-xs"
 				/>
 				<button
 					type="submit"
 					disabled={tagBusy || !tagInput.trim()}
-					class="hover:text-spot text-ink-faint inline-flex items-center gap-1 font-mono text-[0.625rem] transition-colors disabled:opacity-40"
+					class="border-rule-strong hover:text-spot hover:border-spot text-ink-soft inline-flex shrink-0 items-center gap-1 border px-2.5 py-1 font-mono text-xs transition-colors disabled:opacity-40"
 				>
 					{#if tagBusy}<Loader class="size-3 animate-spin" aria-hidden="true" />{/if}
 					添加
@@ -256,7 +264,11 @@
 			</form>
 
 			{#if tagNote}
-				<p class="mt-1 font-mono text-[0.625rem] {tagError ? 'text-spot' : 'text-ink-faint'}">
+				<p
+					role={tagError ? 'alert' : 'status'}
+					aria-live="polite"
+					class="mt-1.5 font-mono text-xs {tagError ? 'text-spot' : 'text-ink-soft'}"
+				>
 					{tagNote}
 				</p>
 			{/if}
@@ -309,7 +321,7 @@
 										img.dataset.fallback = '1';
 										img.src = coverUrl(book.bookid);
 									}}
-									class="border-rule h-16 w-24 shrink-0 border object-cover grayscale transition group-hover:grayscale-0"
+									class="border-rule h-16 w-24 shrink-0 border object-cover grayscale transition group-hover:grayscale-0 [@media(hover:none)]:grayscale-[30%]"
 								/>
 							{/if}
 							<span class="min-w-0">

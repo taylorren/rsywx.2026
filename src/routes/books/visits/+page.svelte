@@ -86,7 +86,7 @@
 	<VisitShelf books={data.forgotten} mode="forgotten" error={data.errors.forgotten} />
 </section>
 
-<p class="border-rule text-ink-faint mt-12 border-t pt-3 font-mono text-[0.625rem] leading-relaxed">
+<p class="border-rule text-ink-faint mt-12 border-t pt-3 font-mono text-xs leading-relaxed">
 	访问于打开书籍详情页时记录一次；刷新、悬停预载与预取不计入。两榜条形各自以本榜首位为 100%。
 	{#if data.windowStart && data.until}
 		四项总量取自 {data.windowStart} 至 {data.until} 的逐日访问记录。

@@ -21,14 +21,14 @@
 				alt=""
 				loading="lazy"
 				decoding="async"
-				class="border-rule h-20 w-14 shrink-0 border object-cover grayscale transition group-hover:grayscale-0"
+				class="border-rule h-20 w-14 shrink-0 border object-cover grayscale transition group-hover:grayscale-0 [@media(hover:none)]:grayscale-[30%]"
 			/>
 			<span class="min-w-0 flex-1">
 				<span class="group-hover:text-spot block truncate font-semibold transition-colors">
 					{book.title}
 				</span>
 				<span class="text-ink-soft block truncate text-xs">{bookByline(book)}</span>
-				<span class="text-ink-faint mt-1 block font-mono text-[0.6875rem]">{footnote}</span>
+				<span class="text-ink-faint mt-1 block font-mono text-xs">{footnote}</span>
 			</span>
 		</a>
 	</Brief>

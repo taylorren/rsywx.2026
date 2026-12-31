@@ -71,7 +71,7 @@
 							img.dataset.fallback = '1';
 							img.src = coverSrc;
 						}}
-						class="border-rule aspect-4/3 w-full border object-cover grayscale transition duration-300 group-hover:grayscale-0"
+						class="border-rule aspect-4/3 w-full border object-cover grayscale transition duration-300 group-hover:grayscale-0 [@media(hover:none)]:grayscale-[30%]"
 					/>
 					<span
 						class="font-display group-hover:text-spot mt-2 block leading-snug font-semibold transition-colors"

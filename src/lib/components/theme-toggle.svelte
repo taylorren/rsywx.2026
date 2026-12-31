@@ -22,9 +22,10 @@
 <button
 	type="button"
 	onclick={toggle}
-	class="text-ink-soft hover:text-spot inline-flex size-9 items-center justify-center transition-colors"
-	aria-label="切换深浅色主题"
-	title="切换主题"
+	class="text-ink-soft hover:text-spot -mr-1.5 inline-flex size-11 items-center justify-center transition-colors lg:mr-0 lg:size-9"
+	aria-label="深色模式"
+	aria-pressed={isDark}
+	title={isDark ? '切换为浅色模式' : '切换为深色模式'}
 >
 	{#if isDark}
 		<Sun class="size-4.5" />

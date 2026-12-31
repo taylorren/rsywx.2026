@@ -31,8 +31,8 @@
 					aria-hidden="true"
 				></div>
 
-				<a href={bookUrl(book.bookid)} class="group relative flex items-center gap-3 py-2 pr-1">
-					<span class="text-ink-faint w-5 shrink-0 font-mono text-[0.625rem] tabular-nums">
+				<a href={bookUrl(book.bookid)} class="group relative flex items-center gap-3 py-2.5 pr-1.5">
+					<span class="text-ink-soft w-6 shrink-0 font-mono text-xs tabular-nums">
 						{String(index + 1).padStart(2, '0')}
 					</span>
 					<img
@@ -40,7 +40,7 @@
 						alt=""
 						loading="lazy"
 						decoding="async"
-						class="border-rule h-11 w-8 shrink-0 border object-cover grayscale transition duration-300 group-hover:grayscale-0"
+						class="border-rule h-11 w-8 shrink-0 border object-cover grayscale transition duration-300 group-hover:grayscale-0 [@media(hover:none)]:grayscale-[30%]"
 					/>
 					<span class="min-w-0 flex-1">
 						<span
@@ -48,7 +48,7 @@
 						>
 							{book.title}
 						</span>
-						<span class="text-ink-faint mt-0.5 block truncate font-mono text-[0.625rem]">
+						<span class="text-ink-soft mt-0.5 block truncate font-mono text-xs">
 							{bookByline(book)}
 						</span>
 					</span>
@@ -58,14 +58,14 @@
 							: 'text-ink-soft'}"
 					>
 						{formatInt(visits)}
-						<span class="text-ink-faint ml-0.5 text-[0.625rem] font-normal">次</span>
+						<span class="text-ink-soft ml-0.5 text-xs font-normal">次</span>
 					</span>
 				</a>
 			</li>
 		{/each}
 	</ol>
 
-	<p class="text-ink-faint mt-2 font-mono text-[0.625rem]">条形以本榜首位为 100%</p>
+	<p class="text-ink-faint mt-2 font-mono text-xs">条形以本榜首位为 100%</p>
 {:else}
 	<p class="text-ink-faint text-sm">{error || '暂无数据'}。</p>
 {/if}

@@ -34,7 +34,7 @@
   last visit set in cinnabar.
 -->
 {#if books.length}
-	<ul class="grid grid-cols-3 gap-x-4 gap-y-6 sm:grid-cols-4 lg:grid-cols-6">
+	<ul class="grid grid-cols-2 gap-x-4 gap-y-6 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-6">
 		{#each books as book (book.bookid)}
 			<li>
 				<a
@@ -51,7 +51,7 @@
 							'border-rule aspect-3/4 w-full border object-cover transition duration-300',
 							forgotten
 								? 'opacity-70 grayscale group-hover:opacity-100'
-								: 'grayscale group-hover:grayscale-0'
+								: 'grayscale group-hover:grayscale-0 [@media(hover:none)]:grayscale-[30%]'
 						)}
 					/>
 					<span
@@ -59,11 +59,11 @@
 					>
 						{book.title}
 					</span>
-					<span class="text-ink-faint mt-0.5 line-clamp-1 block font-mono text-[0.625rem]">
+					<span class="text-ink-faint mt-0.5 line-clamp-1 block font-mono text-xs">
 						{bookByline(book)}
 					</span>
 					<span
-						class="text-ink-faint mt-0.5 flex flex-wrap items-baseline justify-between gap-x-2 font-mono text-[0.625rem] tabular-nums"
+						class="text-ink-faint mt-0.5 flex flex-wrap items-baseline justify-between gap-x-2 font-mono text-xs tabular-nums"
 					>
 						<span class={forgotten ? 'text-spot' : ''}>{note(book)}</span>
 						<span>{formatInt(book.total_visits ?? 0)} 次</span>

@@ -1,18 +1,23 @@
 <script lang="ts">
 	import { Search } from '@lucide/svelte';
 	import { untrack } from 'svelte';
+	import { goto } from '$app/navigation';
 	import Seo from '#lib/components/seo.svelte';
 	import Pagination from '#lib/components/pagination.svelte';
 	import PageHead from '#lib/components/paper/page-head.svelte';
-	import { Button } from '#lib/components/ui/button';
 	import { authorSearchUrl, bookUrl, cn, formatInt } from '#lib/utils';
 	import type { PageProps } from './$types';
 
 	let { data }: PageProps = $props();
 
-	// Snapshot the incoming values as the editable form state (initial values only).
+	// Keep the form synced with URL params on client-side navigations (e.g., author/tag clicks).
 	let query = $state(untrack(() => data.displayValue));
 	let type = $state(untrack(() => data.type));
+
+	$effect(() => {
+		query = data.displayValue;
+		type = data.type;
+	});
 
 	const types = [
 		{ value: 'title', label: '书名' },
@@ -28,7 +33,7 @@
 		event.preventDefault();
 		const value = query.trim();
 		if (!value) return;
-		window.location.href = `/books/list/${type}/${encodeURIComponent(value)}/1`;
+		void goto(`/books/list/${type}/${encodeURIComponent(value)}/1`);
 	}
 </script>
 
@@ -57,14 +62,14 @@
 	onsubmit={submit}
 	class="border-rule mt-6 flex flex-wrap items-center gap-x-8 gap-y-3 border-b pb-4"
 >
-	<div class="flex items-center gap-5">
+	<div class="flex flex-wrap items-center gap-2 sm:gap-4">
 		{#each types as t (t.value)}
 			<button
 				type="button"
 				onclick={() => (type = t.value)}
 				aria-pressed={type === t.value}
 				class={cn(
-					'px-2.5 py-1 text-sm transition-colors',
+					'px-3 py-1.5 text-sm transition-colors',
 					type === t.value
 						? 'bg-spot text-paper font-semibold'
 						: 'text-ink-soft hover:text-ink hover:bg-accent/60'
@@ -76,19 +81,22 @@
 	</div>
 
 	<div class="flex min-w-48 flex-1 items-center gap-2">
-		<Search class="text-ink-faint size-4" aria-hidden="true" />
+		<Search class="text-ink-faint size-4 shrink-0" aria-hidden="true" />
 		<input
 			type="search"
 			bind:value={query}
 			placeholder="输入检索词…"
 			aria-label="检索词"
-			class="border-rule focus:border-spot placeholder:text-ink-faint w-full border-b bg-transparent py-1 text-sm"
+			class="border-rule focus:border-spot placeholder:text-ink-faint w-full border-b bg-transparent py-1.5 text-sm"
 		/>
 	</div>
 
-	<Button type="submit" variant="outline" size="sm">
-		<Search class="size-4" />检索
-	</Button>
+	<button
+		type="submit"
+		class="border-rule-strong hover:text-spot hover:border-spot inline-flex items-center gap-1.5 border px-3.5 py-1.5 font-mono text-xs transition-colors"
+	>
+		<Search class="size-3.5" aria-hidden="true" />检索
+	</button>
 </form>
 
 {#if data.books.length}
